@@ -26,7 +26,7 @@ fragment float4 paint(float4 pos [[position]], constant U& u [[buffer(0)]]) {
     // Rock, from far to near. Far rock is almost the colour of the water.
     for (int i = 0; i < 3; i++) {
         float f = i / 2., x = p.x + i * 7.3;
-        float side = pow(abs(p.x + (i == 1 ? .5 : -.35)) / wide * 1.7, 2.);
+        float side = pow(abs(p.x + (i == 1 ? .5 : -.35)) / max(wide, 1.3) * 1.7, 2.);
         float h = .03 + .04 * f + side * (.13 + .10 * f) + fbm(float2(x * (1.6 + i), i * 3.1)) * .17 + (fbm(float2(x * 11, uv.y * 7 + i)) - .5) * .05;
         float edge = 1 - h, m = smoothstep(edge - .003, edge + .003, uv.y);
         float3 water = mix(top, low, pow(edge, .7)) * mix(.42, 1, L);
