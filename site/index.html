@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oblò: a Live Underwater Wallpaper for Mac That Follows the Day</title>
+<meta name="description" content="Oblò is a free live wallpaper for Mac: sunlit shallows in the morning, deep blue by night. It pauses whenever your desktop is covered.">
+<link rel="canonical" href="https://oblo-app.netlify.app/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://oblo-app.netlify.app/">
+<meta property="og:title" content="Oblò: your desktop goes for a dive">
+<meta property="og:description" content="A free live wallpaper for Mac: sunlit shallows in the morning, deep blue by night.">
+<meta property="og:image" content="https://oblo-app.netlify.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04141f">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+  @font-face { font-family: Marcellus; src: url(marcellus.woff2) format("woff2"); font-display: swap; }
+  :root { color-scheme: dark; --brass: #e9c98e; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #04141f; color: #f1faf8; font: 18px/1.6 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; } a { color: inherit; text-underline-offset: 3px; }
+  h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+  h1 { font-size: clamp(46px, 7.4vw, 100px); } h2 { font-size: clamp(34px, 4.6vw, 60px); } h3 { margin: 0; font-size: 19px; }
+  p { margin: 0; max-width: 52ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .small { font-size: 15px; }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+  #sea { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -2; background: url(sea-9.webp) center / cover; }
+  /* Keeps the text readable while the water is still bright. */
+  #shade { position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(2 20 30 / .72), rgb(2 20 30 / .35) 60%, rgb(2 20 30 / .1)); }
+  .stop { min-height: 100svh; max-width: 1160px; margin-inline: auto; padding: 96px 24px; display: grid; align-content: center; gap: 22px; }
+  .stop p { font-size: 20px; }
+  .get { display: inline-block; justify-self: start; background: var(--brass); color: #2a1c08; padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+  #depth { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: 24px; font: 300 clamp(30px, 4vw, 52px)/1 -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; opacity: .85; }
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 72px; align-items: center; } .two > div > * + * { margin-top: 18px; } .two > img { width: 310px; border-radius: 16px; justify-self: center; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 44px; margin-top: 14px; } .three p { font-size: 17px; margin-top: 6px; }
+  ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
+  footer { max-width: 1160px; margin-inline: auto; padding: 24px 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  @media (max-width: 760px) { .two, .three { grid-template-columns: minmax(0, 1fr); } .stop { padding-block: 72px; } #shade { background: rgb(2 20 30 / .5); } }
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas><div id="shade"></div>
+<main>
+  <section class="stop"><h1>Your desktop goes for a dive</h1><p>Oblò is a live wallpaper for the Mac. In the morning you’re just under the surface, and the day takes you down into deep blue.</p><a class="get" href="#install">Get Oblò</a></section>
+  <section class="stop"><h2>By noon the light softens</h2><p>Water swallows light as you go down, and red goes first. Oblò follows that, so its colours change the way they do on a real dive.</p><p>The sun’s rays shift, bubbles rise and a school of fish crosses the bay.</p></section>
+  <section class="stop"><h2>In the evening it’s almost quiet</h2><div class="two"><div><p>The surface is far above you now. Prefer one depth all day? Pick it, anywhere from 3 to 45 metres.</p><p>You can also show the depth in a corner of the desktop, like on a dive computer.</p></div><img src="panel.webp" alt="Oblò’s panel: the depth, and switches for the day, fish and depth display" width="620" height="706" loading="lazy"></div></section>
+  <section class="stop"><h2>At night, small lights</h2><p>At 45 metres a few specks glow in the dark. Before dawn you start to rise again.</p>
+    <div class="three"><section><h3>It stops when you can’t see it</h3><p>Oblò draws nothing while windows cover the desktop, or while your Mac is locked or asleep.</p></section><section><h3>Gentle on the battery</h3><p>It draws less often without the charger, and stands still in Low Power Mode.</p></section><section><h3>It’s not a video</h3><p>Your Mac draws the sea as it goes, so it never repeats and there’s nothing big to download.</p></section></div></section>
+  <section class="stop" id="install"><div class="two" style="align-items:start"><div><h2>Come on in</h2><p>You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><p><a class="get" href="Oblo.zip" download>Download for Mac</a></p><p class="small">Oblo VERSION, SIZE_MB MB</p></div>
+    <div><ol><li>Unzip the download and drag <b>Oblo</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li></ol><p class="small">Your own wallpaper stays as it is, underneath. Quit Oblò and it’s back.</p><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Oblo.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></div></section>
+</main>
+<footer><a href="https://github.com/orlifera/oblo">Source on GitHub</a><a href="https://github.com/orlifera/vinyl">Vinyl, a turntable on your desktop</a></footer>
+<div id="depth" aria-hidden="true">4 m</div>
+<script id="water" type="x-shader">#version 300 es
+precision highp float;
+struct U { vec2 size; float time, depth, light, fish; };
+uniform U u;
+out vec4 outColor;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+float fbm(vec2 p) { float v = 0., a = .5; for (float i = 0.; i < 5.; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+float caustic(vec2 p, float t) { float v = 0.; for (float i = 0.; i < 2.; i++) { vec2 q = p * (1. + i * .7) + vec2(t * .12, -t * .09) * (i > 0. ? -1. : 1.); q += .6 * vec2(noise(q * 1.3 + t * .11), noise(q * 1.3 + 9. - t * .1)); v += pow(1. - abs(noise(q * 2.2) * 2. - 1.), 7.); } return v; }
+void main() {
+    vec4 pos = vec4(gl_FragCoord.x, u.size.y - gl_FragCoord.y, 0., 0.);
+    vec2 uv = pos.xy / u.size; float wide = u.size.x / u.size.y, t = u.time;
+    vec2 p = vec2((uv.x - .5) * wide, uv.y);
+    float k = 1. - exp(-u.depth / 15.), L = u.light;
+    vec3 top = mix(vec3(.50, .88, .86), vec3(.02, .23, .45), k), low = mix(vec3(.02, .42, .56), vec3(.004, .030, .085), k);
+    vec3 col = mix(top, low, pow(uv.y, .7)) * mix(.42, 1., L);
+    float sun = .16 * wide;
+    
+    float near = exp(-u.depth / 9.);
+    vec2 s = vec2(p.x / (uv.y + .16), 1. / (uv.y + .16));
+    col += vec3(.85, 1., .95) * caustic(s * 1.1, t) * smoothstep(.34, 0., uv.y) * near * .65 * L;
+    col += vec3(.80, 1., .92) * exp(-length((p - vec2(sun, -.1)) * vec2(.75, 1.25)) * mix(3., 2.4, k)) * mix(.75, .22, k) * L;
+    
+    vec2 d = p - vec2(sun, -.45); float a = atan(d.x, d.y);
+    float ray = noise(vec2(a * 11. + t * .05, t * .06)) * .65 + noise(vec2(a * 27. - t * .06, t * .08 + 5.)) * .35;
+    col += vec3(.62, .95, .86) * smoothstep(.45, .95, ray) * exp(-uv.y * mix(1.5, 3., k)) * mix(.42, .16, k) * L;
+    
+    float school = 0.;
+    
+    for (float i = 0.; i < 3.; i++) {
+        float f = i / 2., x = p.x + i * 7.3;
+        float side = pow(abs(p.x + (i == 1. ? .5 : -.35)) / wide * 1.7, 2.);
+        float h = .03 + .04 * f + side * (.13 + .10 * f) + fbm(vec2(x * (1.6 + i), i * 3.1)) * .17 + (fbm(vec2(x * 11., uv.y * 7. + i)) - .5) * .05;
+        float edge = 1. - h, m = smoothstep(edge - .003, edge + .003, uv.y);
+        vec3 water = mix(top, low, pow(edge, .7)) * mix(.42, 1., L);
+        vec3 rock = mix(water * .80, low * .22 * mix(.42, 1., L), f);
+        float lit = exp(-(uv.y - edge) * 26.);
+        rock += water * lit * .32 * (1. - .4 * f);
+        rock += vec3(.6, 1., .85) * caustic(vec2(p.x * 3., uv.y * 7.) + i * 4., t) * near * L * .10 * (.35 + .4 * f) * (.4 + lit * 2.);
+        rock *= .82 + .36 * fbm(vec2(p.x, uv.y) * (13. + 9. * i));
+        col = mix(col, rock, m);
+        if (i == 1. && u.fish > .5) {
+            vec2 c = vec2(sin(t * .021) * wide * .42, .47 + .07 * sin(t * .05)); float dir = cos(t * .021) > 0. ? 1. : -1.;
+            if (abs(p.x - c.x) < .36 && abs(p.y - c.y) < .14) for (float n = 0.; n < 34.; n++) {
+                vec2 r = vec2(hash(vec2(n, 1.7)), hash(vec2(n, 8.3))) - .5;
+                vec2 q = p - c - r * vec2(.62, .20) - .008 * vec2(sin(t * .7 + n), cos(t * .9 + n * 2.)); q.x *= dir;
+                float z = .0075 + .0055 * hash(vec2(n, 3.1)); q.y += sin(q.x / z * .9 - t * 6. + n) * z * .10;
+                float body = length(q / vec2(z * 1.9, z * .62)) - 1., tail = max(abs(q.y) - (-q.x - z * 1.5) * .75, max(-q.x - z * 2.7, q.x + z * 1.5)) / z;
+                school = max(school, max(smoothstep(.12, -.12, body), smoothstep(.12, -.12, tail)));
+            }
+            col = mix(col, mix(low * .55, top, .10) * mix(.4, 1., L), school * .82);
+        }
+    }
+    
+    for (float i = 0.; i < 3.; i++) {
+        float g = 9. + i * 8.; vec2 q = p * g + vec2(t * .05 * (i + 1.), -t * .035 * (i + 1.)), c = floor(q); float r = hash(c + i * 31.);
+        vec2 o = vec2(hash(c + 3.3), hash(c + 7.7)) * .7 + .15; float dot = smoothstep(.055, 0., length(fract(q) - o)) * step(.62, r);
+        col += mix(vec3(.5, .75, .75) * .16 * (.25 + L), vec3(.25, 1., .85) * .9 * (.5 + .5 * sin(t * .8 + r * 60.)), step(.90, r) * smoothstep(.4, .12, L)) * dot;
+    }
+    
+    for (float n = 0.; n < 9.; n++) {
+        float r = hash(vec2(n, 5.5)), y = 1.1 - fract(t * (.022 + .01 * r) + r * 7.) * 1.3; vec2 q = p - vec2((r - .5) * .16 - wide * .27 + .012 * sin(y * 30. + n), y);
+        float z = .003 + .005 * r * (1.2 - y), e = length(q);
+        col += vec3(.7, .95, .95) * (smoothstep(z, z * .8, e) * .10 + smoothstep(z * .25, 0., abs(e - z * .85)) * .35) * (.25 + .75 * L);
+    }
+    vec2 v = uv - .5; col *= 1. - dot(v, v) * .55;
+    outColor = vec4(clamp(col + (hash(pos.xy) - .5) / 200., 0., 1.), 1.);
+}
+</script>
+<script>
+{
+  // The app's own shader, translated for the web.
+  const canvas = document.getElementById("sea"), label = document.getElementById("depth"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const dive = () => { const x = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight); return Math.min(1, Math.max(0, x)); };
+  const metres = () => 4 + 41 * dive(), light = () => 1 - .87 * Math.max(0, (dive() - .3) / .7);
+  addEventListener("scroll", () => { label.textContent = Math.round(metres()) + " m"; }, { passive: true });
+  const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  if (gl) try {
+    const p = gl.createProgram();
+    gl.attachShader(p, make(gl.VERTEX_SHADER, "#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }"));
+    gl.attachShader(p, make(gl.FRAGMENT_SHADER, document.getElementById("water").textContent.trim())); gl.linkProgram(p); gl.useProgram(p);
+    const at = n => gl.getUniformLocation(p, "u." + n), u = { size: at("size"), time: at("time"), depth: at("depth"), light: at("light"), fish: at("fish") };
+    let last = 0, seen = -1;
+    const draw = now => {
+      requestAnimationFrame(draw);
+      if (now - last < 45 || (calm.matches && seen === scrollY)) return;
+      last = now; seen = scrollY;
+      const k = Math.min(1, 1100 / innerWidth), w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h); gl.uniform2f(u.size, w, h); gl.uniform1f(u.time, calm.matches ? 121 : 121 + now / 1000); gl.uniform1f(u.depth, metres()); gl.uniform1f(u.light, light()); gl.uniform1f(u.fish, 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    requestAnimationFrame(draw);
+  } catch (e) { console.error(e); }
+}
+</script>
+</body>
+</html>
