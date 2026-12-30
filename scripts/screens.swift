@@ -11,7 +11,7 @@ import ImageIO
 
 struct Shot: Decodable {
     var name: String
-    /// Files for the app's data folder: JSON written here, or copies of files next to shots.json.
+    /// Files for the app's data folder: JSON or text written here, or copies of files next to shots.json.
     var files: [String: JSON]?, copies: [String: String]?
     var env: [String: String]?, args: [String]?
     /// How far a colour channel may be off, out of 255, before a pixel counts as changed. Only for pictures from the graphics chip.
@@ -115,7 +115,10 @@ func draw(_ s: Shot, to png: URL) throws -> String? {
     func fill(_ t: String) -> String { t.replacingOccurrences(of: "$DATA", with: data.path).replacingOccurrences(of: "$OUT", with: png.path) }
     func place(_ f: String) throws -> URL { let u = data.appendingPathComponent(f); try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); return u }
     let e = JSONEncoder(); e.outputFormatting = .withoutEscapingSlashes
-    for (f, j) in s.files ?? [:] { try fill(String(decoding: e.encode(j), as: UTF8.self)).write(to: place(f), atomically: true, encoding: .utf8) }
+    for (f, j) in s.files ?? [:] {
+        var text = String(decoding: try e.encode(j), as: UTF8.self); if case .string(let t) = j { text = t }
+        try fill(text).write(to: place(f), atomically: true, encoding: .utf8)
+    }
     for (f, from) in s.copies ?? [:] { try fm.copyItem(at: home.appendingPathComponent(from), to: place(f)) }
     let p = Process(), mine = ProcessInfo.processInfo.environment
     p.executableURL = app; p.currentDirectoryURL = data
@@ -125,7 +128,7 @@ func draw(_ s: Shot, to png: URL) throws -> String? {
     for (k, v) in list.env { env[k] = fill(v) }
     for (k, v) in s.env ?? [:] { env[k] = fill(v) }
     p.environment = env
-    let settings: [String] = ["-AppleLocale", "en_US", "-AppleLanguages", "(en)", "-AppleShowScrollBars", "WhenScrolling", "-ApplePersistenceIgnoreState", "YES"]
+    let settings: [String] = ["-AppleLocale", "en_US", "-AppleLanguages", "(en)", "-AppleShowScrollBars", "WhenScrolling"]
     p.arguments = settings + (s.args ?? []).map(fill)
     let done = DispatchSemaphore(value: 0); p.terminationHandler = { _ in done.signal() }
     try p.run()
