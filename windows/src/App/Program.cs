@@ -55,7 +55,8 @@ static class Program
             day.IsChecked = store.State.Depth == null; note.Text = sea?.Note ?? ""; note.Visibility = sea?.Note == null ? Visibility.Collapsed : Visibility.Visible; showing = false;
         };
         refresh();
-        var all = Ui.Column(14, Ui.Between(Ui.Text("Oblò", 20, bold: true), Ui.Check("On", s.On, v => Set(x => x with { On = v }))), depth, day, note, Ui.Divider());
+        var on = Ui.Check("On", s.On, v => Set(x => x with { On = v })); on.MinWidth = 0; // or it doesn't reach the edge
+        var all = Ui.Column(14, Ui.Between(Ui.Text("Oblò", 20, bold: true), on), depth, day, note, Ui.Divider());
         void Add(FrameworkElement e, double gap = 8) { e.Margin = new Thickness(0, gap, 0, 0); all.Children.Add(e); }
         Add(Ui.Check("Fish", s.Fish, v => Set(x => x with { Fish = v })), 14); Add(Ui.Check("Show the depth on the desktop", s.Gauge, v => Set(x => x with { Gauge = v }))); Add(Ui.Check("Stand still when energy saver is on", s.Still, v => Set(x => x with { Still = v })));
         Add(Ui.Divider(), 14); Add(Ui.Check("Open when I sign in", Startup.On, v => Startup.On = v), 14); Add(Ui.Between(Ui.Text(""), Ui.Button("Quit", Host.Quit)), 4);

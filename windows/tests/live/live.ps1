@@ -33,6 +33,8 @@ public static class Sea {
 }
 '@
 $W = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
+# PowerShell turns a plain null into an empty text, which finds nothing.
+function Progman { [Sea]::FindWindow('Progman', [NullString]::Value) }
 function Bytes($b) {
   $r = New-Object System.Drawing.Rectangle 0, 0, $b.Width, $b.Height; $d = $b.LockBits($r, 'ReadOnly', [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $all = New-Object byte[] ($d.Stride * $b.Height); [Runtime.InteropServices.Marshal]::Copy($d.Scan0, $all, 0, $all.Length); $b.UnlockBits($d); , $all
@@ -52,7 +54,7 @@ function Named($name, $pid1 = 0) {
   $c = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $name
   $from = [System.Windows.Automation.AutomationElement]::RootElement
   if ($pid1) { $h = [Win]::Of($pid1) | Where-Object { [Win]::Title($_) -eq 'Oblo' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; $from = [System.Windows.Automation.AutomationElement]::FromHandle($h) }
-  else { $from = [System.Windows.Automation.AutomationElement]::FromHandle([Sea]::FindWindow('Progman', $null)) }
+  else { $from = [System.Windows.Automation.AutomationElement]::FromHandle((Progman)) }
   $from.FindFirst('Descendants', $c)
 }
 function ClickOn($e) { $r = $e.Current.BoundingRectangle; [Win]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) }
@@ -82,9 +84,9 @@ $m = Mean $before; Check "the test's wallpaper is there: $m" ((Between $m[0] 110
 
 $app = StartApp 'sea' '{"depth":6}'
 Check 'the sea shows on the desktop' (SeaShows 40); Start-Sleep 2; $one = Screen 'sea-on-desktop'; Start-Sleep 3; $two = Screen 'sea-later'
-$progman = [Sea]::FindWindow('Progman', $null); [Sea]::Tree($progman) | Add-Content "$Out/desktop.txt"
+$progman = (Progman); [Sea]::Tree($progman) | Add-Content "$Out/desktop.txt"
 Check "in its colours: $(Mean $one)" (Shallow $one)
-Check 'its window is inside the desktop of Explorer' ([Sea]::Has($progman, $app.Id))
+Check 'its window is inside the desktop of Explorer' ($progman -ne [IntPtr]::Zero -and [Sea]::Has($progman, $app.Id))
 $s = Same $one $two 1; Check "it moves, gently: $([math]::Round($s * 100))% unchanged after 3 seconds" ((Between $s 0.01 0.95) -and (Same $one $two 40) -gt 0.97)
 
 $boats = Named 'Boats'; Check 'the folder is on the desktop' ($null -ne $boats)
@@ -136,12 +138,12 @@ $app = StartApp 'saver' '{"depth":6}' @{ OBLO_POWER = 'saver' }; $null = SeaShow
 Check "with energy saver the sea is there and stands still: $([math]::Round($s * 100))% unchanged, $work of a processor" ((Shallow $one) -and $s -gt 0.999 -and $work -lt 0.05); StopApp $app
 
 # Explorer restarts, and takes the windows in its desktop with it.
-$app = StartApp 'explorer' '{"depth":6}'; $null = SeaShows 40; $old = [Sea]::FindWindow('Progman', $null)
+$app = StartApp 'explorer' '{"depth":6}'; $null = SeaShows 40; $old = (Progman)
 Get-Process explorer | Stop-Process -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer }
-Check 'Explorer has restarted' (Until 40 { $x = [Sea]::FindWindow('Progman', $null); $x -ne [IntPtr]::Zero -and $x -ne $old }); Start-Sleep 6
+Check 'Explorer has restarted' (Until 40 { $x = (Progman); $x -ne [IntPtr]::Zero -and $x -ne $old }); Start-Sleep 6
 (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }
 Check 'and the sea is back' (SeaShows 40); $one = Screen 'after-explorer'; Start-Sleep 2; Check 'and moves' ((Same $one (Screen 'now') 1) -lt 0.95)
-[Sea]::Tree([Sea]::FindWindow('Progman', $null)) | Add-Content "$Out/desktop.txt"; StopApp $app
+[Sea]::Tree((Progman)) | Add-Content "$Out/desktop.txt"; StopApp $app
 Remove-Item "$Out/now.png" -ErrorAction Ignore
 LikeAPerson
 Finish

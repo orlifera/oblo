@@ -83,7 +83,7 @@ sealed unsafe class Painter : IDisposable
     {
         nint code, errors; int result; const uint exact = 1 << 13, best = 1 << 15;
         fixed (byte* t = text) result = D3DCompile(t, text.Length, "Water.hlsl", 0, 0, entry, target, exact | best, 0, out code, out errors);
-        if (errors != 0) { Host.Log(Marshal.PtrToStringAnsi((nint)Start(errors)) ?? ""); Release(ref errors); }
+        if (errors != 0) { if (result < 0) Host.Log(Marshal.PtrToStringAnsi((nint)Start(errors)) ?? ""); Release(ref errors); }
         Ok(result, "D3DCompile " + entry); return code;
     }
 

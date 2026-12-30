@@ -12,4 +12,4 @@
 - It draws at 0.7 pixels per point, because water is soft: 20 pictures a second on a charger, 12 on the battery.
 - It pauses when the desktop is covered, the screen is off or locked, or another user is active.
 - The window lies one step above the level that [Vinyl](https://github.com/orlifera/vinyl) uses, so with both running you see Oblò.
-- The landing page runs the same shader, translated to WebGL by hand. Change both.
+- The landing page runs the same shader, translated to WebGL by hand, and the Windows version runs it in `windows/src/App/Water.hlsl`. Change all three. GitHub compares the Windows one with the Mac pictures in `Tests/Screens`.

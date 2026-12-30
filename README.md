@@ -8,7 +8,7 @@
 
 **A live underwater wallpaper that follows the day.**
 
-Native Swift and Metal, for macOS 26 and later on Apple silicon.
+Native Swift and Metal, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
 
 </div>
 
@@ -33,6 +33,8 @@ If [Vinyl](https://github.com/orlifera/vinyl) is running too, you will see Oblò
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
 
 The app's file is called `Oblo`, without the accent.
+
+For Windows, see [Oblò for Windows](docs/windows.md).
 
 ## Privacy
 
