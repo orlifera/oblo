@@ -3,6 +3,12 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
 public static class Sea {
+  [StructLayout(LayoutKind.Sequential)] struct Rect { public int Left, Top, Right, Bottom; }
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder t, int n);
+  static string Class(IntPtr h) { var b = new StringBuilder(256); GetClassName(h, b, 256); return b.ToString(); }
   delegate bool Each(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, Each e, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
@@ -15,9 +21,9 @@ public static class Sea {
   public static int Animations() { int v; SystemParametersInfo(0x1042, 0, out v, 0); return v; }
   public static void Animations(bool on) { SystemParametersInfo(0x1043, 0, (IntPtr)(on ? 1 : 0), 3); }
   /// The windows inside another one, from front to back.
-  public static string Tree(IntPtr p) { var b = new StringBuilder(); EnumChildWindows(p, (h, _) => { Win.Rect r; Win.GetWindowRect(h, out r); uint pid; Win.GetWindowThreadProcessId(h, out pid); int deep = 0; for (var x = GetParent(h); x != IntPtr.Zero && deep < 9; x = GetParent(x)) deep++;
-      b.AppendLine(new string(' ', deep * 2) + Win.Class(h) + " '" + Win.Title(h) + "' pid " + pid + " visible " + Win.IsWindowVisible(h) + " ex " + ((long)GetWindowLongPtr(h, -20)).ToString("X") + " " + r.Left + "," + r.Top + " " + r.Right + "," + r.Bottom); return true; }, IntPtr.Zero); return b.ToString(); }
-  public static bool Has(IntPtr p, uint pid) { bool found = false; EnumChildWindows(p, (h, _) => { uint o; Win.GetWindowThreadProcessId(h, out o); found |= o == pid; return true; }, IntPtr.Zero); return found; }
+  public static string Tree(IntPtr p) { var b = new StringBuilder(); EnumChildWindows(p, (h, _) => { Rect r; GetWindowRect(h, out r); uint pid; GetWindowThreadProcessId(h, out pid); int deep = 0; for (var x = GetParent(h); x != IntPtr.Zero && deep < 9; x = GetParent(x)) deep++;
+      b.AppendLine(new string(' ', deep * 2) + Class(h) + " pid " + pid + " visible " + IsWindowVisible(h) + " ex " + ((long)GetWindowLongPtr(h, -20)).ToString("X") + " " + r.Left + "," + r.Top + " " + r.Right + "," + r.Bottom); return true; }, IntPtr.Zero); return b.ToString(); }
+  public static bool Has(IntPtr p, uint pid) { bool found = false; EnumChildWindows(p, (h, _) => { uint o; GetWindowThreadProcessId(h, out o); found |= o == pid; return true; }, IntPtr.Zero); return found; }
   /// The share of pixels of a rectangle that are the same in two pictures (blue, green, red, alpha), give or take some.
   public static double Same(byte[] a, byte[] b, int wide, int x, int y, int w, int h, int give) { int n = 0; for (int j = y; j < y + h; j++) for (int i = x; i < x + w; i++) { int k = (j * wide + i) * 4; if (Math.Abs(a[k] - b[k]) <= give && Math.Abs(a[k + 1] - b[k + 1]) <= give && Math.Abs(a[k + 2] - b[k + 2]) <= give) n++; } return (double)n / (w * h); }
   /// Mean red, green and blue.
