@@ -133,7 +133,7 @@ $corner = 780, 640, 224, 80
 $app = StartApp 'night' '{}' @{ OBLO_HOUR = '23' }; Start-Sleep 6; $p = Screen 'night'; $m = Mean $p; $none = [Sea]::Bright($p, $W, $corner[0], $corner[1], $corner[2], $corner[3], 120)
 Check "at 23 it is night: $m" ((Between $m[2] 6 45) -and $m[2] -gt $m[0] + 4 -and $m[0] -lt 12); StopApp $app
 $app = StartApp 'morning' '{"gauge":true}' @{ OBLO_HOUR = '9' }; Start-Sleep 6; $p = Screen 'morning-with-depth'; $m = Mean $p; $some = [Sea]::Bright($p, $W, $corner[0], $corner[1], $corner[2], $corner[3], 120)
-Check "at 9 it is bright: $m" ((Between $m[2] 110 215) -and (Between $m[0] 30 125)); Check "the depth is in the corner: $some bright pixels, $none without" ((Between $some 80 2500) -and $none -lt 30); StopApp $app
+Check "at 9 it is bright: $m" ((Between $m[2] 110 215) -and (Between $m[0] 30 125)); Check "the depth is in the corner: $some bright pixels, $none without (the name of Windows Server is there too)" (Between ($some - $none) 60 2000); StopApp $app
 $app = StartApp 'saver' '{"depth":6}' @{ OBLO_POWER = 'saver' }; $null = SeaShows 40; Start-Sleep 2; $one = Screen 'saver-still'; $work = Work $app 6; $two = Screen 'now'; $s = Same $one $two 0
 Check "with energy saver the sea is there and stands still: $([math]::Round($s * 100))% unchanged, $work of a processor" ((Shallow $one) -and $s -gt 0.999 -and $work -lt 0.05); StopApp $app
 

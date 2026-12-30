@@ -1,14 +1,16 @@
 // The sea, seen through the window of a boat that sinks very slowly. Red light goes first, as it does in real water.
 // The same as Sources/Services/Water.swift, translated from Metal: fract is frac, mix is lerp, and noise, near, lit and dot
 // have other names because HLSL has its own. Change both, and the one in site/index.html.
-cbuffer U : register(b0) { float2 size; float time, depth, light, fish; };
+// "from" is where a window that shows only a piece of the picture begins.
+cbuffer U : register(b0) { float2 size; float time, depth, light, fish; float2 from; };
+Texture2D<float> text : register(t0);
 float4 corner(uint i : SV_VertexID) : SV_Position { return float4(i == 2 ? 3 : -1, i == 1 ? 3 : -1, 0, 1); }
 float hash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
 float grain(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(hash(i), hash(i + float2(1, 0)), f.x), lerp(hash(i + float2(0, 1)), hash(i + 1), f.x), f.y); }
 float fbm(float2 p) { float v = 0, a = .5; for (int i = 0; i < 5; i++) { v += a * grain(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
 float caustic(float2 p, float t) { float v = 0; for (int i = 0; i < 2; i++) { float2 q = p * (1 + i * .7) + float2(t * .12, -t * .09) * (i > 0 ? -1 : 1); q += .6 * float2(grain(q * 1.3 + t * .11), grain(q * 1.3 + 9 - t * .1)); v += pow(1 - abs(grain(q * 2.2) * 2 - 1), 7); } return v; }
 float4 paint(float4 pos : SV_Position) : SV_Target {
-    float2 uv = pos.xy / size; float wide = size.x / size.y, t = time;
+    pos.xy += from; float2 uv = pos.xy / size; float wide = size.x / size.y, t = time;
     float2 p = float2((uv.x - .5) * wide, uv.y);
     float k = 1 - exp(-depth / 15), L = light;
     float3 top = lerp(float3(.50, .88, .86), float3(.02, .23, .45), k), low = lerp(float3(.02, .42, .56), float3(.004, .030, .085), k);
@@ -65,3 +67,5 @@ float4 paint(float4 pos : SV_Position) : SV_Target {
     float2 v = uv - .5; col *= 1 - dot(v, v) * .55;
     return float4(saturate(col + (hash(pos.xy) - .5) / 200), 1); // a little grain hides the steps in smooth colours
 }
+// The same water with the depth written on it.
+float4 mark(float4 pos : SV_Position) : SV_Target { return lerp(paint(pos), 1, text.Load(int3(pos.xy, 0)) * .7); }

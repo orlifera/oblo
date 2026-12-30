@@ -23,12 +23,13 @@ sealed unsafe class Painter : IDisposable
     [StructLayout(LayoutKind.Sequential)] struct SwapDesc { public uint Width, Height, Format; public int Stereo; public uint Samples, Quality, Usage, Buffers, Scaling, Effect, Alpha, Flags; }
     [StructLayout(LayoutKind.Sequential)] struct Viewport { public float X, Y, Width, Height, Near, Far; }
     [StructLayout(LayoutKind.Sequential)] struct Mapped { public nint Data; public uint Row, Depth; }
-    [StructLayout(LayoutKind.Sequential)] struct Values { public float Width, Height, Time, Metres, Light, Fish, A, B; }
+    [StructLayout(LayoutKind.Sequential)] struct Values { public float Width, Height, Time, Metres, Light, Fish, Left, Top; }
+    [StructLayout(LayoutKind.Sequential)] struct Pixels { public void* Data; public uint Row, Slice; }
 
     const uint Bgra = 87, RenderTarget = 0x20;
     static readonly Guid Texture = new("6f15aaf2-d208-4e89-9ab4-489535d34f9c"), DxgiDevice = new("54ec77fa-1377-44e6-8c32-88fd5f44c84c"), Factory2 = new("50c83a1c-e072-4c48-87b0-3630fa36a6d0");
 
-    nint device, context, factory, corner, paint, constants;
+    nint device, context, factory, corner, paint, mark, constants;
     /// True when there is no graphics card and the processor draws.
     public bool NoCard { get; private set; }
 
@@ -67,14 +68,15 @@ sealed unsafe class Painter : IDisposable
     void Compile()
     {
         var watch = Stopwatch.StartNew(); using var r = new StreamReader(typeof(Painter).Assembly.GetManifestResourceStream("Water.hlsl")!); var text = Encoding.UTF8.GetBytes(r.ReadToEnd());
-        nint a = Code(text, "corner", "vs_5_0"), b = 0;
+        nint a = Code(text, "corner", "vs_5_0"), b = 0, m = 0;
         try
         {
-            b = Code(text, "paint", "ps_5_0");
+            b = Code(text, "paint", "ps_5_0"); m = Code(text, "mark", "ps_5_0");
             fixed (nint* v = &corner) Ok(((delegate* unmanaged[Stdcall]<nint, void*, nint, nint, nint*, int>)At(device, 12))(device, Start(a), Size(a), 0, v), "CreateVertexShader");
             fixed (nint* p = &paint) Ok(((delegate* unmanaged[Stdcall]<nint, void*, nint, nint, nint*, int>)At(device, 15))(device, Start(b), Size(b), 0, p), "CreatePixelShader");
+            fixed (nint* p = &mark) Ok(((delegate* unmanaged[Stdcall]<nint, void*, nint, nint, nint*, int>)At(device, 15))(device, Start(m), Size(m), 0, p), "CreatePixelShader");
         }
-        finally { Release(ref a); Release(ref b); }
+        finally { Release(ref a); Release(ref b); Release(ref m); }
         Host.Log($"the shader is ready after {watch.ElapsedMilliseconds} ms");
     }
     static void* Start(nint blob) => ((delegate* unmanaged[Stdcall]<nint, void*>)At(blob, 3))(blob);
@@ -90,8 +92,10 @@ sealed unsafe class Painter : IDisposable
     /// The pictures of one window. They are stretched to its size.
     public sealed class Surface : IDisposable
     {
-        internal nint Chain, View; internal uint Width, Height;
-        public void Dispose() { Release(ref View); Release(ref Chain); }
+        internal nint Chain, View, Text; internal uint Width, Height;
+        /// For a piece of a picture: where it begins, and how large the whole is.
+        public (float X, float Y, float Width, float Height)? Piece;
+        public void Dispose() { Release(ref Text); Release(ref View); Release(ref Chain); }
     }
     public Surface On(nint window, int width, int height)
     {
@@ -109,20 +113,35 @@ sealed unsafe class Painter : IDisposable
     }
     nint View(nint texture) { nint v = 0; Ok(((delegate* unmanaged[Stdcall]<nint, nint, void*, nint*, int>)At(device, 9))(device, texture, null, &v), "CreateRenderTargetView"); return v; }
 
+    /// Writes on a surface: how much of each pixel is covered with ink, as large as the surface.
+    public void Write(Surface s, byte[] ink)
+    {
+        nint t = 0; Release(ref s.Text);
+        fixed (byte* i = ink) fixed (nint* v = &s.Text)
+            try
+            {
+                var d = new TextureDesc { Width = s.Width, Height = s.Height, Mips = 1, Array = 1, Format = 61 /* one byte */, Samples = 1, Usage = 1 /* never changes */, Bind = 8 /* for shaders */ }; var all = new Pixels { Data = i, Row = s.Width };
+                Ok(((delegate* unmanaged[Stdcall]<nint, TextureDesc*, Pixels*, nint*, int>)At(device, 5))(device, &d, &all, &t), "CreateTexture2D");
+                Ok(((delegate* unmanaged[Stdcall]<nint, nint, void*, nint*, int>)At(device, 7))(device, t, null, v), "CreateShaderResourceView");
+            }
+            finally { Release(ref t); }
+    }
     public void Draw(Surface s, (float Time, float Metres, float Light, float Fish) u)
     {
-        Encode(s.View, s.Width, s.Height, u); Ok(((delegate* unmanaged[Stdcall]<nint, uint, uint, int>)At(s.Chain, 8))(s.Chain, 0, 0), "Present");
+        Encode(s.View, s.Width, s.Height, u, s.Piece, s.Text); Ok(((delegate* unmanaged[Stdcall]<nint, uint, uint, int>)At(s.Chain, 8))(s.Chain, 0, 0), "Present");
     }
-    void Encode(nint view, uint width, uint height, (float Time, float Metres, float Light, float Fish) u)
+    void Encode(nint view, uint width, uint height, (float Time, float Metres, float Light, float Fish) u, (float X, float Y, float Width, float Height)? piece = null, nint text = 0)
     {
         var all = new Values { Width = width, Height = height, Time = u.Time, Metres = u.Metres, Light = u.Light, Fish = u.Fish }; var port = new Viewport { Width = width, Height = height, Far = 1 };
+        if (piece is { } q) { all.Width = q.Width; all.Height = q.Height; all.Left = q.X; all.Top = q.Y; }
         nint c = context, k = constants;
         ((delegate* unmanaged[Stdcall]<nint, nint, uint, void*, void*, uint, uint, void>)At(c, 48))(c, k, 0, null, &all, 0, 0); // UpdateSubresource
         ((delegate* unmanaged[Stdcall]<nint, uint, nint*, nint, void>)At(c, 33))(c, 1, &view, 0); // OMSetRenderTargets
         ((delegate* unmanaged[Stdcall]<nint, uint, Viewport*, void>)At(c, 44))(c, 1, &port); // RSSetViewports
         ((delegate* unmanaged[Stdcall]<nint, int, void>)At(c, 24))(c, 4); // IASetPrimitiveTopology: triangles
         ((delegate* unmanaged[Stdcall]<nint, nint, void*, uint, void>)At(c, 11))(c, corner, null, 0); // VSSetShader
-        ((delegate* unmanaged[Stdcall]<nint, nint, void*, uint, void>)At(c, 9))(c, paint, null, 0); // PSSetShader
+        ((delegate* unmanaged[Stdcall]<nint, nint, void*, uint, void>)At(c, 9))(c, text != 0 ? mark : paint, null, 0); // PSSetShader
+        ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, void>)At(c, 8))(c, 0, 1, &text); // PSSetShaderResources
         ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, void>)At(c, 16))(c, 0, 1, &k); // PSSetConstantBuffers
         ((delegate* unmanaged[Stdcall]<nint, uint, uint, void>)At(c, 13))(c, 3, 0); // Draw
     }
@@ -143,5 +162,5 @@ sealed unsafe class Painter : IDisposable
         }
         finally { Release(ref view); Release(ref copy); Release(ref target); }
     }
-    public void Dispose() { Release(ref constants); Release(ref paint); Release(ref corner); Release(ref factory); Release(ref context); Release(ref device); }
+    public void Dispose() { Release(ref constants); Release(ref mark); Release(ref paint); Release(ref corner); Release(ref factory); Release(ref context); Release(ref device); }
 }

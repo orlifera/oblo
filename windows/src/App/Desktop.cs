@@ -125,7 +125,7 @@ sealed class Desktop
         try
         {
             var u = ((float)(DateTime.UtcNow - began).TotalSeconds + 60, (float)metres, (float)light, fish ? 1f : 0f);
-            foreach (var p in panes) if (p.Alive && p.Surface != null && (all || p.Seen)) { painter.Draw(p.Surface, u); p.Gauge(orders.Gauge ? Math.Round(metres) + " m" : null); }
+            foreach (var p in panes) if (p.Alive && p.Surface != null && (all || p.Seen)) { painter.Draw(p.Surface, u); p.Gauge(painter, u, orders.Gauge ? Math.Round(metres) + " m" : null); }
         }
         catch (DrawingException e) { Fail(e); }
     }
@@ -147,7 +147,7 @@ sealed class Desktop
 }
 
 /// The sea on one display, inside Explorer's window behind the icons.
-sealed class Pane : Forms.NativeWindow, IDisposable
+sealed class Pane : Inside, IDisposable
 {
     public readonly Display Display; public Painter.Surface? Surface; public bool Seen = true; readonly nint host; Gauge? gauge;
     /// Explorer takes its windows with it when it stops, and hides or replaces them at times.
@@ -158,15 +158,23 @@ sealed class Pane : Forms.NativeWindow, IDisposable
     public Pane(nint host, Display d)
     {
         Display = d; this.host = host; var p = new Native.POINT { X = d.Bounds.Left, Y = d.Bounds.Top }; Native.ScreenToClient(host, ref p);
-        CreateHandle(new Forms.CreateParams { Caption = "Oblo sea", Parent = host, X = p.X, Y = p.Y, Width = d.Bounds.Width, Height = d.Bounds.Height, Style = unchecked((int)(Native.WS_CHILD | Native.WS_VISIBLE | Native.WS_CLIPSIBLINGS)), ExStyle = (int)(Native.WS_EX_NOACTIVATE | Native.WS_EX_NOPARENTNOTIFY) });
-        Native.SetWindowPos(Handle, Native.HWND_TOP, p.X, p.Y, d.Bounds.Width, d.Bounds.Height, Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW); // in front of another live wallpaper
+        Make("Oblo sea", host, p.X, p.Y, d.Bounds.Width, d.Bounds.Height); // in front of another live wallpaper
     }
-    public void Gauge(string? text)
+    public void Gauge(Painter painter, (float, float, float, float) u, string? text)
     {
         if (text == null) { gauge?.Dispose(); gauge = null; return; }
-        if (gauge is { Handle: 0 }) gauge = null;
-        (gauge ??= new Gauge(host, Display)).Show(text);
+        (gauge ??= new Gauge(host, Display)).Show(painter, u, text);
+    }
+    public void Dispose() { Surface?.Dispose(); Surface = null; gauge?.Dispose(); gauge = null; if (Handle != 0) DestroyHandle(); }
+}
+
+/// A plain window inside one of Explorer's, in front of the others there.
+abstract class Inside : Forms.NativeWindow
+{
+    protected void Make(string name, nint host, int x, int y, int w, int h)
+    {
+        CreateHandle(new Forms.CreateParams { Caption = name, Parent = host, X = x, Y = y, Width = w, Height = h, Style = unchecked((int)(Native.WS_CHILD | Native.WS_VISIBLE | Native.WS_CLIPSIBLINGS)), ExStyle = (int)(Native.WS_EX_NOACTIVATE | Native.WS_EX_NOPARENTNOTIFY) });
+        Native.SetWindowPos(Handle, Native.HWND_TOP, x, y, w, h, Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
     }
     protected override void WndProc(ref Forms.Message m) { if (m.Msg == Native.WM_ERASEBKGND) { m.Result = 1; return; } base.WndProc(ref m); }
-    public void Dispose() { Surface?.Dispose(); Surface = null; gauge?.Dispose(); gauge = null; if (Handle != 0) DestroyHandle(); }
 }
