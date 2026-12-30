@@ -1,0 +1,10 @@
+{
+  "app": "build/Build/Products/Debug/Oblo.app/Contents/MacOS/Oblo",
+  "env": { "OBLO_DATA": "$DATA", "OBLO_SNAPSHOT": "$OUT" },
+  "shots": [
+    { "name": "panel-light", "env": { "SHOT_LOOK": "light" }, "files": { "state.json": { "depth": 18, "gauge": true } } },
+    { "name": "panel-dark", "env": { "SHOT_LOOK": "dark" }, "files": { "state.json": { "depth": 6, "on": false, "fish": false } } },
+    { "name": "sea-shallow", "env": { "OBLO_SEA": "1" }, "files": { "state.json": { "depth": 6 } } },
+    { "name": "sea-deep", "env": { "OBLO_SEA": "1" }, "files": { "state.json": { "depth": 38 } } }
+  ]
+}

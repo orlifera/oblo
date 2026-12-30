@@ -2,17 +2,17 @@
 import AppKit
 import SwiftUI
 
-/// Draws the panel into a file without showing it, for the pictures in the README. Not part of release builds.
+/// The pictures of the README and of the tests, without showing anything. Not part of release builds.
 @MainActor enum Snapshot {
     static func take(to path: String) {
+        if ProcessInfo.processInfo.environment["OBLO_SEA"] != nil { sea(to: path) }
         let v = NSHostingView(rootView: PanelView().background(Color(nsColor: .windowBackgroundColor))), w = NSWindow(contentRect: CGRect(origin: .zero, size: v.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
-        w.contentView = v
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            let v = w.contentView!; v.layoutSubtreeIfNeeded()
-            let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(v.bounds.width * 2), pixelsHigh: Int(v.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-            r.size = v.bounds.size; v.cacheDisplay(in: v.bounds, to: r)
-            try? r.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path)); exit(0)
-        }
+        w.contentView = v; Shot.save(w, to: path, fit: true)
+    }
+    /// The water at the chosen depth, always at the same moment.
+    private static func sea(to path: String) -> Never {
+        let n = Sea.now, i = try? Painter(source: waterShader).picture(width: 960, height: 600, [60, Float(n.metres), Float(n.light), store.state.fish ? 1 : 0])
+        Shot.finish(i.flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }, path)
     }
 }
 #endif
