@@ -25,7 +25,7 @@ To remove it, switch off *Open when I sign in*, quit it, and delete its folder a
 | Mac | Windows |
 |---|---|
 | Metal | Direct3D 11, with the same shader translated by hand |
-| 20 pictures a second on a charger, 12 on the battery | The same. Without a graphics card, 2 |
+| 20 pictures a second on a charger, 12 on the battery | The same. Without a graphics card, 1 |
 | Stands still in Low Power Mode, unless you switch that off | The same with energy saver |
 | | It also stands still when animation effects are off in Windows |
 | Pauses when macOS says that the desktop is covered | It works that out from the windows on each display. Windows that may be see-through don't count |

@@ -32,7 +32,7 @@ public sealed class CoreTests : IDisposable
     [InlineData(true, true, true, false, false, 0)]
     [InlineData(true, true, false, false, false, 12)] // switched off by the user: energy saver changes nothing
     [InlineData(false, false, true, true, false, 0)]
-    [InlineData(false, false, true, false, true, 2)]
+    [InlineData(false, false, true, false, true, 1)]
     [InlineData(true, true, true, false, true, 0)]
     public void Rate(bool battery, bool saver, bool still, bool noAnimations, bool noCard, double want) => Assert.Equal(want, Pace.Rate(battery, saver, still, noAnimations, noCard));
 

@@ -100,13 +100,13 @@ Check 'a double click opens it' (Until 25 { [Win]::Of(0) | Where-Object { [Win]:
 (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }; Start-Sleep 2; [Win]::SetCursorPos(1000, 400) | Out-Null
 
 $open = Work $app; Check "it draws while the desktop is in sight: $open of a processor" (Between $open 0.02 3.9)
-$np = OpenNotepad 100 100 500 400; $part = Work $app; Check "and behind a small window: $part" ($part -gt $open * 0.4)
-[Win]::ShowWindow($np, 3) | Out-Null; Start-Sleep 2; $covered = Work $app; Check "it stops behind a maximised window: $covered" ($covered -lt $open * 0.1 -and $covered -lt 0.02)
-[Win]::ShowWindow($np, 9) | Out-Null; Start-Sleep 2; $again = Work $app; Check "it goes on when that window is small again: $again" ($again -gt $open * 0.4)
-$area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $half = [int]($area.Width / 2); $np2 = OpenNotepad 200 200 500 400
-[Win]::MoveWindow($np, -8, 0, $half + 16, $area.Height + 8, $true) | Out-Null; [Win]::MoveWindow($np2, $half - 8, 0, $half + 16, $area.Height + 8, $true) | Out-Null; Start-Sleep 2; Picture 'side-by-side' | Out-Null
+$small = OpenNotepad 100 100 500 400; $part = Work $app; Check "and behind a small window: $part" ($part -gt $open * 0.4)
+[Win]::ShowWindow($small, 3) | Out-Null; Start-Sleep 2; $covered = Work $app; Check "it stops behind a maximised window: $covered" ($covered -lt $open * 0.1 -and $covered -lt 0.02)
+[Win]::ShowWindow($small, 9) | Out-Null; Start-Sleep 2; $again = Work $app; Check "it goes on when that window is small again: $again" ($again -gt $open * 0.4)
+$area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $half = [int]($area.Width / 2); $other = OpenNotepad 200 200 500 400
+[Win]::MoveWindow($small, -8, 0, $half + 16, $area.Height + 8, $true) | Out-Null; [Win]::MoveWindow($other, $half - 8, 0, $half + 16, $area.Height + 8, $true) | Out-Null; Start-Sleep 2; Picture 'side-by-side' | Out-Null
 $covered = Work $app; Check "it stops behind two windows side by side: $covered" ($covered -lt $open * 0.1 -and $covered -lt 0.02)
-foreach ($h in $np, $np2) { [Win]::ShowWindow($h, 6) | Out-Null }; Start-Sleep 2; Check 'and shows again without them' (SeaShows 5)
+foreach ($h in $small, $other) { [Win]::ShowWindow($h, 6) | Out-Null }; Start-Sleep 2; Check 'and shows again without them' (SeaShows 5)
 
 [Sea]::Wallpaper($red); Start-Sleep 6; $p = Screen 'sea-over-new-wallpaper'; Check "another wallpaper stays under the sea: $(Mean $p)" (Shallow $p); $s = Same $p (Screen 'now') 1
 Start-Sleep 2; Check 'and the sea still moves' ((Same $p (Screen 'now') 1) -lt 0.95)

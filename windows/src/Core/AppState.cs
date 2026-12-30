@@ -33,8 +33,8 @@ public static class Dive
 public static class Pace
 {
     /// Pictures a second: 20 on the mains, 12 on the battery. 0 is a still sea, drawn anew every half minute.
-    /// Without a graphics card the processor does all the work, so it gets two.
-    public static double Rate(bool onBattery, bool saver, bool still, bool noAnimations, bool noCard) => noAnimations || (saver && still) ? 0 : noCard ? 2 : onBattery ? 12 : 20;
+    /// Without a graphics card the processor does all the work, so it gets one.
+    public static double Rate(bool onBattery, bool saver, bool still, bool noAnimations, bool noCard) => noAnimations || (saver && still) ? 0 : noCard ? 1 : onBattery ? 12 : 20;
 }
 
 /// A rectangle in real pixels.
