@@ -34,12 +34,14 @@
   ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
   footer { max-width: 1160px; margin-inline: auto; padding: 24px 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
   @media (max-width: 760px) { .two, .three { grid-template-columns: minmax(0, 1fr); } .stop { padding-block: 72px; } #shade { background: rgb(2 20 30 / .5); } }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.badges a { display: block; line-height: 0; }
 </style>
 </head>
 <body>
 <canvas id="sea" aria-hidden="true"></canvas><div id="shade"></div>
 <main>
-  <section class="stop"><h1>Your desktop goes for a dive</h1><p>Oblò is a live wallpaper for the Mac. In the morning you’re just under the surface, and the day takes you down into deep blue.</p><a class="get" href="#install">Get Oblò</a></section>
+  <section class="stop"><h1>Your desktop goes for a dive</h1><p>Oblò is a live wallpaper for the Mac. In the morning you’re just under the surface, and the day takes you down into deep blue.</p><a class="get" href="#install">Get Oblò</a><p class="badges"><a href="https://github.com/orlifera/oblo/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/oblo#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/oblo/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p></section>
   <section class="stop"><h2>By noon the light softens</h2><p>Water swallows light as you go down, and red goes first. Oblò follows that, so its colours change the way they do on a real dive.</p><p>The sun’s rays shift, bubbles rise and a school of fish crosses the bay.</p></section>
   <section class="stop"><h2>In the evening it’s almost quiet</h2><div class="two"><div><p>The surface is far above you now. Prefer one depth all day? Pick it, anywhere from 3 to 45 metres.</p><p>You can also show the depth in a corner of the desktop, like on a dive computer.</p></div><img src="panel.webp" alt="Oblò’s panel: the depth, and switches for the day, fish and depth display" width="620" height="706" loading="lazy"></div></section>
   <section class="stop"><h2>At night, small lights</h2><p>At 45 metres a few specks glow in the dark. Before dawn you start to rise again.</p>

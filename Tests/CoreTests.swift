@@ -13,4 +13,14 @@ final class CoreTests: XCTestCase {
         Store(folder: d).update { $0.depth = 18 }; XCTAssertEqual(Store(folder: d).state.depth, 18)
         try Data(#"{"fish":false}"#.utf8).write(to: d.appendingPathComponent("state.json")); XCTAssertFalse(Store(folder: d).state.fish); XCTAssertTrue(Store(folder: d).state.on); XCTAssertNil(Store(folder: d).state.depth)
     }
+    func testADamagedFileIsKept() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }
+        try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let file = d.appendingPathComponent("state.json"); try Data("oops".utf8).write(to: file)
+        let s = Store(folder: d); XCTAssertEqual(s.state, AppState())
+        var told = 0; s.onChange.append { told += 1 }
+        s.update { $0.gauge = true }; s.update { $0.gauge = true }; XCTAssertEqual(told, 1, "the same value again is not a change")
+        XCTAssertEqual(try String(contentsOf: file.appendingPathExtension("damaged"), encoding: .utf8), "oops"); XCTAssertTrue(Store(folder: d).state.gauge)
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int, 0o600)
+    }
 }

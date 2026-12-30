@@ -4,6 +4,8 @@
 
 # Oblò
 
+[![Tests](https://raw.githubusercontent.com/orlifera/oblo/badges/tests.svg)](https://github.com/orlifera/oblo/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/oblo/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/oblo/badges/version.svg)](https://github.com/orlifera/oblo/releases/latest)
+
 **A live underwater wallpaper that follows the day.**
 
 Native Swift and Metal, for macOS 26 and later on Apple silicon.
@@ -46,3 +48,7 @@ Set `OBLO_DATA=/some/folder` to run with other settings than your own. In a debu
 The sea is one shader in `Sources/Services/Water.swift`. The reasons behind it all are in [docs/design.md](docs/design.md).
 
 Push a tag like `v1.0.0` and GitHub builds a release. `scripts/deploy-site.sh` then publishes `site/` with it. A build from `install.sh` contains the name on your certificate, so don't share it.
+
+## Tests
+
+GitHub runs the tests on every push. Core coverage is the share of lines in `Sources/Core`, the app's logic, that they run. Windows and calls to macOS are left out of that number.
