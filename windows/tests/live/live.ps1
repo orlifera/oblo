@@ -137,6 +137,10 @@ Check "at 9 it is bright: $m" ((Between $m[2] 110 215) -and (Between $m[0] 30 12
 $app = StartApp 'saver' '{"depth":6}' @{ OBLO_POWER = 'saver' }; $null = SeaShows 40; Start-Sleep 2; $one = Screen 'saver-still'; $work = Work $app 6; $two = Screen 'now'; $s = Same $one $two 0
 Check "with energy saver the sea is there and stands still: $([math]::Round($s * 100))% unchanged, $work of a processor" ((Shallow $one) -and $s -gt 0.999 -and $work -lt 0.05); StopApp $app
 
+[Sea]::Animations($false); $app = StartApp 'still' '{"depth":6}'; $null = SeaShows 40; Start-Sleep 2; $one = Screen 'animations-off'; $work = Work $app 6; $two = Screen 'now'; $s = Same $one $two 0
+Check "without animation effects it stands still too: $([math]::Round($s * 100))% unchanged, $work of a processor" ((Shallow $one) -and $s -gt 0.999 -and $work -lt 0.05)
+[Sea]::Animations($true); Check 'and moves when they are back' (Until 45 { (Same $two (Screen 'now') 1) -lt 0.95 }); StopApp $app
+
 # Explorer restarts, and takes the windows in its desktop with it.
 $app = StartApp 'explorer' '{"depth":6}'; $null = SeaShows 40; $old = (Progman)
 Get-Process explorer | Stop-Process -Force; Start-Sleep 5; if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer }

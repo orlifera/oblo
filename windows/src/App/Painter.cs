@@ -59,7 +59,7 @@ sealed unsafe class Painter : IDisposable
             Ok(((delegate* unmanaged[Stdcall]<nint, nint*, int>)At(dxgi, 7))(dxgi, &adapter), "GetAdapter");
             byte* d = stackalloc byte[512]; Ok(((delegate* unmanaged[Stdcall]<nint, byte*, int>)At(adapter, 8))(adapter, d), "GetDesc");
             uint maker = *(uint*)(d + 256), model = *(uint*)(d + 260); NoCard = maker == 0x1414 && model == 0x8c; // Microsoft's own renderer, which runs on the processor
-            Host.Log($"drawing with {new string((char*)d)}");
+            Host.Log($"drawing with {new string((char*)d)}{(NoCard ? ", on the processor" : "")}");
             fixed (Guid* id = &Factory2) fixed (nint* f = &factory) Ok(((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)At(adapter, 6))(adapter, id, f), "IDXGIFactory2");
         }
         finally { Release(ref adapter); Release(ref dxgi); }

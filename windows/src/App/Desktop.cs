@@ -79,7 +79,7 @@ sealed class Desktop
         old.ForEach(p => p.Dispose());
     }
     /// Water is soft, so it is drawn at 0.7 pixels per point, as on the Mac. The work goes down with the square of it.
-    static int Size(Display d, int pixels) => (int)Math.Round(pixels / d.Scale * 0.7);
+    int Size(Display d, int pixels) => (int)Math.Round(pixels / d.Scale * (painter!.NoCard ? 0.5 : 0.7));
     void Clear() { panes.ForEach(p => p.Dispose()); panes = []; }
     /// The graphics card can go away, for example while its driver is updated. Start over, but not forever.
     void Fail(Exception e)
