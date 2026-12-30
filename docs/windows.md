@@ -6,6 +6,7 @@ The Windows version, in beta. It needs Windows 11.
 
 - The sea is the same as on the Mac: more than 98.5% of the pixels match the Mac pictures in `Tests/Screens`.
 - It shows behind the desktop icons, in its colours, and moves. A click still selects an icon and a double click opens it.
+- It is bright at 9 and dark at 23, and the depth shows in the corner.
 - It stops drawing behind a maximised window and behind two windows side by side, and goes on afterwards.
 - It survives another wallpaper and a restart of Explorer.
 - Your own wallpaper is back after Quit, after switching the sea off, and after ending the app by force.
