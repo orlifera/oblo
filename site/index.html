@@ -32,8 +32,9 @@
   .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 72px; align-items: center; } .two > div > * + * { margin-top: 18px; } .two > img { width: 310px; border-radius: 16px; justify-self: center; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 44px; margin-top: 14px; } .three p { font-size: 17px; margin-top: 6px; }
   ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
-  footer { max-width: 1160px; margin-inline: auto; padding: 24px 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  footer { max-width: 1160px; margin-inline: auto; padding: 24px 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 16px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .two, .three { grid-template-columns: minmax(0, 1fr); } .stop { padding-block: 72px; } #shade { background: rgb(2 20 30 / .5); } }
+  @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@
   <section class="stop"><h2>At night, small lights</h2><p>At 45 metres a few specks glow in the dark. Before dawn you start to rise again.</p>
     <div class="three"><section><h3>It stops when you can’t see it</h3><p>Oblò draws nothing while windows cover the desktop, or while your Mac is locked or asleep.</p></section><section><h3>Gentle on the battery</h3><p>It draws less often without the charger, and stands still in Low Power Mode.</p></section><section><h3>It’s not a video</h3><p>Your Mac draws the sea as it goes, so it never repeats and there’s nothing big to download.</p></section></div></section>
   <section class="stop" id="install"><div class="two" style="align-items:start"><div><h2>Come on in</h2><p>You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><p><a class="get" href="Oblo.zip" download>Download for Mac</a></p><p class="small">Oblo VERSION, SIZE_MB MB</p></div>
-    <div><ol><li>Unzip the download and drag <b>Oblo</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li></ol><p class="small">Your own wallpaper stays as it is, underneath. Quit Oblò and it’s back.</p><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Oblo.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></div>
+    <div><ol><li>Unzip the download and drag <b>Oblo</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li></ol><p class="small">Your own wallpaper stays as it is, underneath. Quit Oblò and it’s back.</p><p class="small">To check the download, run <code>shasum <span style="white-space:nowrap">-a</span> 256 ~/Downloads/Oblo.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></div>
     <div id="windows" style="margin-top:34px"><h3>On Windows 11, in beta</h3><p style="margin-top:8px">The same sea, behind your icons. It also stops when windows cover the desktop, and stands still when energy saver is on. <a href="WINDOWS_URL/Oblo-win-x64.zip">Download for Windows</a> (WINDOWS_MB MB), or <a href="WINDOWS_URL/Oblo-win-arm64.zip">for a PC with an Arm chip</a>.</p>
     <p class="small" style="margin-top:12px">It passes its tests on a Windows machine at GitHub, but nobody has used it on a real PC yet. Unzip it and open Oblo.exe. Windows will warn that it doesn’t know who made it: choose <b>More info</b>, then <b>Run anyway</b>. The porthole is next to the clock, perhaps behind the <b>^</b>.</p></div></section>
 </main>
